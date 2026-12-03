@@ -56,12 +56,15 @@ SCENARIOS: list[dict] = [
     },
     {
         "id": "safe-deposit-box",
-        "title": "Safe deposit box opened",
-        "story": ("Fake police officers often ask victims to empty the safe deposit box first: gold "
-                  "and cash leave no trace in the payment systems."),
-        "phone_message": "is opening his safe deposit box at the Mendrisio branch. He has not opened it in over a year.",
-        "operation": {"channel": "safe_deposit_box", "amount": 0.0, "payee": "", "new_payee": False,
-                      "foreign": False, "initiated_by": "holder", "bank_alert": False},
+        "title": "Safe deposit box, then cash",
+        "story": ("Fake police officers often ask victims to empty the safe deposit box and then withdraw "
+                  "cash. Access to the box is already protected, so Sentinel never holds it: the visit "
+                  "is only a warning sign. On its own this CHF 4,000 withdrawal would pass; right after "
+                  "a box visit it is held."),
+        "phone_message": "is withdrawing CHF 4,000 in cash at the Mendrisio branch, right after opening his safe deposit box.",
+        "operation": {"channel": "counter", "amount": 4000.0, "payee": "", "new_payee": False,
+                      "foreign": False, "initiated_by": "holder", "bank_alert": False,
+                      "safe_deposit_visit_today": True},
     },
     {
         "id": "internal-abuse",
@@ -119,7 +122,7 @@ def _calibrate(seeds_detection=range(6), seeds_load=range(100, 103), n_clienti: 
     reale = pd.concat([_book(s, n_clienti, 0.01) for s in seeds_load], ignore_index=True)
     soglia = model.SOGLIA
     curva, _ = economics.calibra_soglia(scored)
-    in_scope = scored[scored["canale"] != "carta"]
+    in_scope = scored[~scored["canale"].isin(model.NON_SOSPENDIBILI)]   # operations that can be held
     roc, auc = economics.curva_roc(in_scope.loc[~in_scope["frode_reale"], "punteggio"],
                                    in_scope.loc[in_scope["frode_reale"], "punteggio"])
     carico = economics.stima_alert(reale, soglia)
@@ -169,8 +172,10 @@ def config() -> dict:
         "threshold": threshold(),
         "response_window_minutes": FINESTRA_RISPOSTA_MIN,
         "revocation_delay_hours": ATTESA_REVOCA_ORE,
-        "scope": ["counter", "atm", "safe_deposit_box", "transfer"],
-        "out_of_scope": {"card": "covered by the bank's card antifraud"},
+        "scope": ["counter", "atm", "transfer"],
+        "out_of_scope": {"card": "covered by the bank's card antifraud",
+                         "safe_deposit_box": "never held: access is already protected; a visit is only a "
+                                             "warning sign for a cash withdrawal on the same day"},
         "default_contact": DEFAULT_CONTACT,
         "protected_person": {"label": "Your father", "branch": "Mendrisio",
                              "usual_weekly_cash_chf": round(float(np.expm1(_baseline().per_gruppo["contanti"][0])))},
@@ -199,7 +204,8 @@ def _to_engine(op: dict, contact_name: str) -> dict:
     avviata_da = {"holder": "titolare", "poa_holder": "procuratore", "contact": contact_name}.get(who, who)
     return {"canale": CHANNELS[channel], "importo": amount, "beneficiario": op.get("payee", "") or "",
             "nuovo_beneficiario": bool(op.get("new_payee", False)), "estero": bool(op.get("foreign", False)),
-            "avviata_da": avviata_da, "alert_banca": bool(op.get("bank_alert", False))}
+            "avviata_da": avviata_da, "alert_banca": bool(op.get("bank_alert", False)),
+            "cassetta_oggi": bool(op.get("safe_deposit_visit_today", False))}
 
 
 def evaluate(operation: dict | None = None, scenario_id: str | None = None, contact: dict | None = None,

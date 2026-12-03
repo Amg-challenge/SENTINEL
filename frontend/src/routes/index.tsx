@@ -55,8 +55,8 @@ function Stage() {
           When the bank sees something strange, it calls the right person.
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-ink-2">
-          The person chooses a trusted contact. Unusual cash, safe deposit visits and transfers
-          abroad wait for their confirmation.
+          The person chooses a trusted contact. Unusual cash withdrawals and transfers to new or
+          foreign accounts wait for their confirmation.
         </p>
         <ol className="mt-8 space-y-2" aria-label="How Sentinel works">
           {steps.map((s) => (

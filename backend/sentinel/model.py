@@ -5,7 +5,7 @@ Owner: Utente 1 · branch `modello`.
 Sentinel does not replace the bank's antifraud system (e.g. NetGuardians): it
 receives its alerts (column `alert_banca`, handled in workflow.decidi) and adds
 what a payments-only system sees less well: the person's own habits, cash at the
-counter, the safe deposit box, operations by a power-of-attorney holder.
+counter, a safe-deposit-box visit as a warning sign, operations by a power-of-attorney holder.
 
 Design choice: a TRANSPARENT, explainable score instead of a black box. FINMA asks
 for governance and explainability of AI, and in the pitch we can show *why* an
@@ -15,12 +15,15 @@ Score in [0, 1] = sigmoid(bias + sum of contributions):
   - amount above the person's habits for that channel (cash / transfers / card),
     on a log scale and saturating, so CHF 3'600 and CHF 40'000 stay distinguishable
   - payee never seen before; foreign account; transfer
-  - safe-deposit-box visit (weighted by how rarely the person goes there)
-  - cassetta + counter withdrawal on the same day (typical fake-police pattern)
+  - safe-deposit-box visit + cash withdrawal at the counter on the same day (typical
+    fake-police pattern): raises the score of the WITHDRAWAL
   - operation by the power-of-attorney holder, and their weekly total far above normal
 
-Scope (v6): cash, safe deposit box and transfers. Card payments are OUT of scope -
-they are covered by the bank's card antifraud - so they always score 0 here (they
+Scope (revised 03.12.2026): cash and transfers are the operations that can be HELD.
+A safe-deposit-box visit is never held - access is already protected (identification,
+in person) and the bank cannot judge what is inside - so it scores 0; it is only a
+warning sign that raises the score of a cash withdrawal on the same day. Card payments
+are OUT of scope - covered by the bank's card antifraud - so they also score 0 (they
 still count in the baseline as part of the person's habits).
 
 CONTRACT (stable signatures):
@@ -50,12 +53,15 @@ PESI: dict[str, float] = {
     "beneficiario_nuovo": 2.0,
     "estero": 1.5,
     "bonifico": 0.5,
-    "cassetta_base": 2.0,       # any safe-deposit-box visit
-    "cassetta_rara": 1.5,       # extra if the person almost never goes there
+    "cassetta_base": 2.0,       # safe-deposit-box visit: shown in the explanation only,
+    "cassetta_rara": 1.5,       # the visit itself is never held (score 0, see NON_SOSPENDIBILI)
     "combo_cassetta_contanti": 1.0,
     "procuratore": 1.0,
     "procuratore_eccesso": 2.0,
 }
+# Channels that are never held: card payments (bank's card antifraud) and safe-deposit-box
+# visits (already protected; only a warning sign for the cash withdrawal, see combo above).
+NON_SOSPENDIBILI = ("carta", "cassetta")
 SD_MIN = 0.25  # floor on the log-scale spread: avoids over-sensitivity on very regular accounts
 
 # Pause threshold, fixed by the group (16.11.2026). Cost-optimal on 1,800 simulated seniors at
@@ -124,15 +130,19 @@ def _contributi(df: pd.DataFrame, base: Baseline, pesi: dict | None = None) -> p
     rarita = 1.0 - min(base.accessi_cassetta_anno / 2.0, 1.0)
     out["cassetta"] = np.where(canale == "cassetta", p["cassetta_base"] + p["cassetta_rara"] * rarita, 0.0)
 
-    combo = np.zeros(len(df))
+    # Safe deposit box + cash withdrawal on the same day. In a history the visit is a row of
+    # its own; for a single operation the bank passes `cassetta_oggi` (box opened today).
+    contanti_sopra = ((canale == "sportello") & (out["importo"] > 0)).to_numpy()
+    con_cassetta = (df["cassetta_oggi"].fillna(False).astype(bool).to_numpy()
+                    if "cassetta_oggi" in df.columns else np.zeros(len(df), dtype=bool))
+    visita_con_contanti = np.zeros(len(df), dtype=bool)
     if df["data"].notna().any():
         giorno = df["data"].dt.normalize()
-        giorni_cassetta = set(giorno[canale == "cassetta"].dropna())
-        contanti_sopra = (canale == "sportello") & (out["importo"] > 0)
-        con_cassetta = giorno.isin(giorni_cassetta)
-        combo = np.where((contanti_sopra & con_cassetta) | ((canale == "cassetta") &
-                         giorno.isin(set(giorno[contanti_sopra].dropna()))),
-                         p["combo_cassetta_contanti"], 0.0)
+        con_cassetta = con_cassetta | giorno.isin(set(giorno[canale == "cassetta"].dropna())).to_numpy()
+        visita_con_contanti = ((canale == "cassetta") &
+                               giorno.isin(set(giorno[contanti_sopra].dropna()))).to_numpy()
+    combo = np.where((contanti_sopra & con_cassetta) | visita_con_contanti,
+                     p["combo_cassetta_contanti"], 0.0)
     out["combo_cassetta_contanti"] = combo
 
     proc = (df["avviata_da"] == "procuratore").to_numpy()
@@ -153,7 +163,8 @@ def _sigmoid(x):
 
 
 def punteggia(df: pd.DataFrame, base: Baseline, pesi: dict | None = None) -> np.ndarray:
-    """Anomaly score in [0, 1] for every row of a DataFrame of operations (0 for card payments).
+    """Anomaly score in [0, 1] for every row of a DataFrame of operations (0 for card payments
+    and safe-deposit-box visits, which are never held: see NON_SOSPENDIBILI).
 
     ONE customer at a time. Two signals are computed over the whole frame - the safe
     deposit box and a cash withdrawal on the same DAY, and the POA holder's WEEKLY
@@ -168,7 +179,7 @@ def punteggia(df: pd.DataFrame, base: Baseline, pesi: dict | None = None) -> np.
             "would mix customers in a pooled frame. Use economics.punteggia_portafoglio().")
     p = {**PESI, **(pesi or {})}
     score = _sigmoid(p["bias"] + _contributi(df, base, p).sum(axis=1).to_numpy())
-    return np.where(df["canale"].to_numpy() == "carta", 0.0, score)
+    return np.where(np.isin(df["canale"].to_numpy(), NON_SOSPENDIBILI), 0.0, score)
 
 
 def _come_df(tx) -> pd.DataFrame:

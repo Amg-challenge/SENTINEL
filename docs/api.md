@@ -34,7 +34,7 @@ Request: pass **either** `scenario_id` **or** `operation`.
 }
 ```
 
-`operation` fields: `channel` (`counter` | `atm` | `safe_deposit_box` | `transfer` | `card`), `amount` (CHF ≥ 0), `payee`, `new_payee`, `foreign`, `initiated_by` (`holder` | `poa_holder` | `contact` | a name), `bank_alert`.
+`operation` fields: `channel` (`counter` | `atm` | `safe_deposit_box` | `transfer` | `card`), `amount` (CHF ≥ 0), `payee`, `new_payee`, `foreign`, `initiated_by` (`holder` | `poa_holder` | `contact` | a name), `bank_alert`, `safe_deposit_visit_today` (bool: the box was opened today; a warning sign, the visit itself is never held).
 
 Response (fake police officer, default contact):
 
@@ -104,11 +104,11 @@ Errors: `422` invalid input (unknown channel, negative amount, both or neither o
   "scope": [
     "counter",
     "atm",
-    "safe_deposit_box",
     "transfer"
   ],
   "out_of_scope": {
-    "card": "covered by the bank's card antifraud"
+    "card": "covered by the bank's card antifraud",
+    "safe_deposit_box": "never held: access is already protected; a visit is only a warning sign for a cash withdrawal on the same day"
   },
   "default_contact": {
     "name": "Anna",
@@ -163,14 +163,14 @@ Request `{}` or `{"requested_at": "2026-12-17T09:00:00+01:00"}`. Response:
 ```json
 {
   "threshold": 0.5,
-  "auc": 0.9815,
+  "auc": 0.9811,
   "simulated_clients": 1800,
-  "alerts_per_client_year": 1.477,
-  "share_resolved_by_contact": 0.788,
-  "share_escalated_to_bank": 0.212,
-  "cost_to_serve_chf": 7.28,
-  "fraud_episodes_caught": 0.894,
-  "fraud_money_protected": 0.958,
+  "alerts_per_client_year": 1.091,
+  "share_resolved_by_contact": 0.809,
+  "share_escalated_to_bank": 0.191,
+  "cost_to_serve_chf": 5.57,
+  "fraud_episodes_caught": 0.873,
+  "fraud_money_protected": 0.954,
   "note": "Synthetic data. Money protected is a benefit for the client and the family; the bank pays for trust, retention of senior clients and fewer complaints.",
   "cost_curve": "[{threshold, cost_chf}, …]",
   "roc_curve": "[{fpr, tpr}, …]"
