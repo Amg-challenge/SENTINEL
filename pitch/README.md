@@ -17,9 +17,10 @@ Every figure comes from v6 or from the simulation (`backend/results/simulation_r
 
 | | Deck | Source |
 |---|---|---|
-| Alerts per protected client per year | 1.5 | simulation (1.48) |
-| Confirmed by the contact / to the bank (conflict, no answer, or stopped by the contact) | 79% / 21% | simulation |
-| Cost to serve per client per year | ≈ CHF 7 (simulated CHF 7.3: 2.0 platform + 0.6 notifications at CHF 0.50 + 4.7 bank reviews at CHF 15) | v6 · simulation |
+| Alerts per protected client per year | ≈ 1.1 | simulation (1.09; 1.48 before the safe-deposit-box change of 03.12) |
+| Confirmed by the contact / to the bank (conflict, no answer, or stopped by the contact) | 81% / 19% | simulation |
+| Cost to serve per client per year | CHF 7 in the plan, prudent (simulated CHF 5.6: 2.0 platform + 0.4 notifications at CHF 0.50 + 3.1 bank reviews at CHF 15) | v6 · simulation |
+| Operations held | Cash withdrawals and transfers to new or foreign accounts. A safe-deposit-box visit is never held: it only raises the score of a cash withdrawal on the same day (professor’s feedback, 03.12.2026) | revised 03.12 |
 | Price | CHF 2.50 per client per month, setup fee CHF 25,000 | v6 |
 | Typical bank, base scenario | 4% adoption in year 1, 8% from year 2 · 3,200 clients · CHF 96,000 revenue · LTV/CAC 7.4× · payback ≈ 16 months at maturity, 29 with the ramp | v6 · `backend/scripts/piano_finanziario.py` |
 | Pilot | 500 clients, list price per client, setup fee CHF 10,000 instead of 25,000 | revised 23.11 |

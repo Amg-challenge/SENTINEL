@@ -2,7 +2,7 @@
 
 > When the bank sees something strange, it calls the right person: the one you trust.
 
-Sentinel is a white-label module for banks. A person **chooses** to activate it and names a **trusted contact**. When an unusual operation happens - cash at the counter, a safe deposit box visit, a transfer to a new or foreign account - it is put **on hold** until the contact confirms it. If the contact stops it, the case goes to the bank, which speaks with the client and decides: the contact has no final veto. Sentinel **does not replace the bank's antifraud system** (e.g. NetGuardians): it receives its alerts and adds the missing link, the verification by a person who really knows the client.
+Sentinel is a white-label module for banks. A person **chooses** to activate it and names a **trusted contact**. When an unusual operation happens - a cash withdrawal at the counter or a transfer to a new or foreign account - it is put **on hold** until the contact confirms it. Opening the safe deposit box is never held (access is already protected): it is only a warning sign that makes a cash withdrawal on the same day more likely to be checked. If the contact stops it, the case goes to the bank, which speaks with the client and decides: the contact has no final veto. Sentinel **does not replace the bank's antifraud system** (e.g. NetGuardians): it receives its alerts and adds the missing link, the verification by a person who really knows the client.
 
 Product rules implemented in the code (document v6):
 
@@ -11,9 +11,9 @@ Product rules implemented in the code (document v6):
 - **Conflict of interest:** if the contact initiated the operation, benefits from it, holds a power of attorney or co-holds the account, they cannot approve it - the case goes to the bank (`sentinel/workflow.py`).
 - **Response window:** if the contact does not answer within 30 minutes, the bank takes over.
 - **Anti-coercion (proposed rule):** switching Sentinel off or changing the rules takes effect only after **72 hours**, and the contact is told at once. Whether a delay on revoking the client's instruction is legally valid must be agreed with the bank and its lawyers.
-- **Scope:** cash, safe deposit box and transfers. Card payments stay with the bank's card antifraud.
+- **Scope (revised 03.12.2026, after the professor's feedback):** cash and transfers can be held. A safe-deposit-box visit is never held - access is already protected and the bank cannot judge the contents - but it raises the score of a cash withdrawal on the same day (`model.NON_SOSPENDIBILI`, `cassetta_oggi`). Card payments stay with the bank's card antifraud.
 
-The prototype builds on the first version written by Stefano (interface, workflow, scoring formula), extended with the v6 features (channels, safe deposit box, power of attorney, foreign transfers) and a portfolio simulation that measures the numbers used in the pitch.
+The prototype builds on the first version written by Stefano (interface, workflow, scoring formula), extended with the v6 features (channels, safe-deposit-box signal, power of attorney, foreign transfers) and a portfolio simulation that measures the numbers used in the pitch.
 
 ---
 
@@ -48,7 +48,7 @@ The pitch demo now lives in `../frontend/` (React). The Streamlit app stays as a
 | 4 · Bank case queue | Conflict-of-interest and unanswered cases |
 | Appendix · Analysis | Cost curve, ROC, operational load, three populations |
 
-Five scenarios: fake police officer (cash at the counter, the hero story), fake grandchild (transfer abroad), safe deposit box opened, internal abuse by the contact, flagged by the bank's antifraud. The *Demo controls* in the sidebar simulate the clocks (30 minutes, 72 hours) on stage.
+Five scenarios: fake police officer (cash at the counter, the hero story), fake grandchild (transfer abroad), safe deposit box then cash (CHF 4,000: held only because of the box visit), internal abuse by the contact, flagged by the bank's antifraud. The *Demo controls* in the sidebar simulate the clocks (30 minutes, 72 hours) on stage.
 
 ## Structure and owners
 
@@ -110,15 +110,15 @@ unit_economics_banca(scenario, cost_to_serve) -> dict                    # v6, p
 4. To change a signature: agree in the group first, then change it together with its test.
 5. One source of truth for the pitch: the documents in `../pitch/`.
 
-## Simulation results (threshold 0.50, updated 23.11.2026)
+## Simulation results (threshold 0.50, updated 03.12.2026)
 
 | | Simulation | v6 assumption |
 |---|---|---|
-| Alerts per client per year | 1.48 (range 1.48 - 1.58) | ~1.5 |
-| Escalated to the bank (conflict, no answer, or stopped by the contact) | 21% (21 - 23%) | ~20% |
-| Cost to serve per client per year | CHF 7.28 (CHF 7.28 - 7.86) | CHF 7 |
-| Bank's LTV/CAC, base scenario | 7.3x | 7.4x |
-| Fraud episodes caught / money protected (synthetic data) | 89% / 96% | — |
+| Alerts per client per year | 1.09 (range 1.09 - 1.22) | ~1.5 |
+| Escalated to the bank (conflict, no answer, or stopped by the contact) | 19% (19 - 21%) | ~20% |
+| Cost to serve per client per year | CHF 5.57 (CHF 5.57 - 6.35) | CHF 7 (kept, prudent) |
+| Bank's LTV/CAC, base scenario | 7.8x | 7.4x |
+| Fraud episodes caught / money protected (synthetic data) | 87% / 95% | — |
 
 The v6 assumptions hold: v6 can keep CHF 7 as the cost to serve. Report, API `/stats` and `notebooks/calibrazione.ipynb` use the same simulated books, so they show the same numbers. Details, sensitivity and the numbers for the deck: `results/simulation_report.md`.
 

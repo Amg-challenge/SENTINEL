@@ -12,6 +12,8 @@ export interface Operation {
   foreign: boolean;
   initiated_by: string;
   bank_alert: boolean;
+  /** The person opened their safe deposit box today: a warning sign, never held itself. */
+  safe_deposit_visit_today?: boolean;
 }
 export interface Contact {
   name: string;

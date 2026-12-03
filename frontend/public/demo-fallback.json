@@ -1,6 +1,6 @@
 {
   "engine_version": "0.2.0",
-  "generated_at": "2026-11-23T10:53:58+00:00",
+  "generated_at": "2026-12-03T14:08:17+00:00",
   "config": {
     "engine_version": "0.2.0",
     "threshold": 0.5,
@@ -9,11 +9,11 @@
     "scope": [
       "counter",
       "atm",
-      "safe_deposit_box",
       "transfer"
     ],
     "out_of_scope": {
-      "card": "covered by the bank's card antifraud"
+      "card": "covered by the bank's card antifraud",
+      "safe_deposit_box": "never held: access is already protected; a visit is only a warning sign for a cash withdrawal on the same day"
     },
     "default_contact": {
       "name": "Anna",
@@ -237,21 +237,22 @@
     },
     {
       "id": "safe-deposit-box",
-      "title": "Safe deposit box opened",
-      "story": "Fake police officers often ask victims to empty the safe deposit box first: gold and cash leave no trace in the payment systems.",
-      "phone_message": "is opening his safe deposit box at the Mendrisio branch. He has not opened it in over a year.",
+      "title": "Safe deposit box, then cash",
+      "story": "Fake police officers often ask victims to empty the safe deposit box and then withdraw cash. Access to the box is already protected, so Sentinel never holds it: the visit is only a warning sign. On its own this CHF 4,000 withdrawal would pass; right after a box visit it is held.",
+      "phone_message": "is withdrawing CHF 4,000 in cash at the Mendrisio branch, right after opening his safe deposit box.",
       "operation": {
-        "channel": "safe_deposit_box",
-        "amount": 0.0,
+        "channel": "counter",
+        "amount": 4000.0,
         "payee": "",
         "new_payee": false,
         "foreign": false,
         "initiated_by": "holder",
-        "bank_alert": false
+        "bank_alert": false,
+        "safe_deposit_visit_today": true
       },
       "results": {
         "default": {
-          "score": 0.6225,
+          "score": 0.6968,
           "threshold": 0.5,
           "paused": true,
           "pause_origin": "score",
@@ -261,22 +262,27 @@
           "minutes_left": 30.0,
           "reasons": [
             {
-              "text": "safe deposit box visit (rare for this person)",
-              "weight": 3.5
+              "text": "amount far above this person's habits for the channel",
+              "weight": 2.83
+            },
+            {
+              "text": "safe deposit box and cash withdrawal on the same day",
+              "weight": 1.0
             }
           ],
           "operation": {
-            "channel": "safe_deposit_box",
-            "amount": 0.0,
+            "channel": "counter",
+            "amount": 4000.0,
             "payee": "",
             "new_payee": false,
             "foreign": false,
             "initiated_by": "holder",
-            "bank_alert": false
+            "bank_alert": false,
+            "safe_deposit_visit_today": true
           }
         },
         "contact_has_power_of_attorney": {
-          "score": 0.6225,
+          "score": 0.6968,
           "threshold": 0.5,
           "paused": true,
           "pause_origin": "score",
@@ -286,22 +292,27 @@
           "minutes_left": null,
           "reasons": [
             {
-              "text": "safe deposit box visit (rare for this person)",
-              "weight": 3.5
+              "text": "amount far above this person's habits for the channel",
+              "weight": 2.83
+            },
+            {
+              "text": "safe deposit box and cash withdrawal on the same day",
+              "weight": 1.0
             }
           ],
           "operation": {
-            "channel": "safe_deposit_box",
-            "amount": 0.0,
+            "channel": "counter",
+            "amount": 4000.0,
             "payee": "",
             "new_payee": false,
             "foreign": false,
             "initiated_by": "holder",
-            "bank_alert": false
+            "bank_alert": false,
+            "safe_deposit_visit_today": true
           }
         },
         "contact_did_not_answer_30min": {
-          "score": 0.6225,
+          "score": 0.6968,
           "threshold": 0.5,
           "paused": true,
           "pause_origin": "score",
@@ -311,18 +322,23 @@
           "minutes_left": null,
           "reasons": [
             {
-              "text": "safe deposit box visit (rare for this person)",
-              "weight": 3.5
+              "text": "amount far above this person's habits for the channel",
+              "weight": 2.83
+            },
+            {
+              "text": "safe deposit box and cash withdrawal on the same day",
+              "weight": 1.0
             }
           ],
           "operation": {
-            "channel": "safe_deposit_box",
-            "amount": 0.0,
+            "channel": "counter",
+            "amount": 4000.0,
             "payee": "",
             "new_payee": false,
             "foreign": false,
             "initiated_by": "holder",
-            "bank_alert": false
+            "bank_alert": false,
+            "safe_deposit_visit_today": true
           }
         }
       }
@@ -514,14 +530,14 @@
   ],
   "stats": {
     "threshold": 0.5,
-    "auc": 0.9815,
+    "auc": 0.9811,
     "simulated_clients": 1800,
-    "alerts_per_client_year": 1.477,
-    "share_resolved_by_contact": 0.788,
-    "share_escalated_to_bank": 0.212,
-    "cost_to_serve_chf": 7.28,
-    "fraud_episodes_caught": 0.894,
-    "fraud_money_protected": 0.958,
+    "alerts_per_client_year": 1.091,
+    "share_resolved_by_contact": 0.809,
+    "share_escalated_to_bank": 0.191,
+    "cost_to_serve_chf": 5.57,
+    "fraud_episodes_caught": 0.873,
+    "fraud_money_protected": 0.954,
     "cost_curve": [
       {
         "threshold": 0.0,
@@ -529,163 +545,163 @@
       },
       {
         "threshold": 0.02,
-        "cost_chf": 536.817
+        "cost_chf": 531.922
       },
       {
         "threshold": 0.04,
-        "cost_chf": 536.817
+        "cost_chf": 531.922
       },
       {
         "threshold": 0.06,
-        "cost_chf": 276.88
+        "cost_chf": 272.012
       },
       {
         "threshold": 0.08,
-        "cost_chf": 36.908
+        "cost_chf": 32.04
       },
       {
         "threshold": 0.1,
-        "cost_chf": 37.012
+        "cost_chf": 32.144
       },
       {
         "threshold": 0.12,
-        "cost_chf": 28.463
+        "cost_chf": 23.594
       },
       {
         "threshold": 0.14,
-        "cost_chf": 28.475
+        "cost_chf": 23.606
       },
       {
         "threshold": 0.16,
-        "cost_chf": 28.472
+        "cost_chf": 23.604
       },
       {
         "threshold": 0.18,
-        "cost_chf": 28.567
+        "cost_chf": 23.699
       },
       {
         "threshold": 0.2,
-        "cost_chf": 28.518
+        "cost_chf": 23.65
       },
       {
         "threshold": 0.22,
-        "cost_chf": 28.455
+        "cost_chf": 23.587
       },
       {
         "threshold": 0.24,
-        "cost_chf": 28.197
+        "cost_chf": 23.367
       },
       {
         "threshold": 0.26,
-        "cost_chf": 27.905
+        "cost_chf": 23.075
       },
       {
         "threshold": 0.28,
-        "cost_chf": 26.359
+        "cost_chf": 22.831
       },
       {
         "threshold": 0.3,
-        "cost_chf": 26.201
+        "cost_chf": 22.745
       },
       {
         "threshold": 0.32,
-        "cost_chf": 25.867
+        "cost_chf": 22.41
       },
       {
         "threshold": 0.34,
-        "cost_chf": 25.511
+        "cost_chf": 22.073
       },
       {
         "threshold": 0.36,
-        "cost_chf": 25.264
+        "cost_chf": 21.875
       },
       {
         "threshold": 0.38,
-        "cost_chf": 15.983
+        "cost_chf": 12.594
       },
       {
         "threshold": 0.4,
-        "cost_chf": 15.503
+        "cost_chf": 12.187
       },
       {
         "threshold": 0.42,
-        "cost_chf": 15.278
+        "cost_chf": 11.962
       },
       {
         "threshold": 0.44,
-        "cost_chf": 13.288
+        "cost_chf": 11.799
       },
       {
         "threshold": 0.46,
-        "cost_chf": 12.87
+        "cost_chf": 11.381
       },
       {
         "threshold": 0.48,
-        "cost_chf": 12.942
+        "cost_chf": 11.622
       },
       {
         "threshold": 0.5,
-        "cost_chf": 12.751
+        "cost_chf": 11.431
       },
       {
         "threshold": 0.52,
-        "cost_chf": 15.098
+        "cost_chf": 13.804
       },
       {
         "threshold": 0.54,
-        "cost_chf": 16.246
+        "cost_chf": 14.953
       },
       {
         "threshold": 0.56,
-        "cost_chf": 18.395
+        "cost_chf": 17.378
       },
       {
         "threshold": 0.58,
-        "cost_chf": 19.823
+        "cost_chf": 18.927
       },
       {
         "threshold": 0.6,
-        "cost_chf": 21.787
+        "cost_chf": 21.134
       },
       {
         "threshold": 0.62,
-        "cost_chf": 26.125
+        "cost_chf": 25.588
       },
       {
         "threshold": 0.64,
-        "cost_chf": 29.587
+        "cost_chf": 31.097
       },
       {
         "threshold": 0.66,
-        "cost_chf": 35.28
+        "cost_chf": 36.79
       },
       {
         "threshold": 0.68,
-        "cost_chf": 40.572
+        "cost_chf": 41.859
       },
       {
         "threshold": 0.7,
-        "cost_chf": 49.345
+        "cost_chf": 51.124
       },
       {
         "threshold": 0.72,
-        "cost_chf": 54.236
+        "cost_chf": 56.41
       },
       {
         "threshold": 0.74,
-        "cost_chf": 68.077
+        "cost_chf": 70.387
       },
       {
         "threshold": 0.76,
-        "cost_chf": 68.712
+        "cost_chf": 71.295
       },
       {
         "threshold": 0.78,
-        "cost_chf": 69.615
+        "cost_chf": 73.582
       },
       {
         "threshold": 0.8,
-        "cost_chf": 71.708
+        "cost_chf": 78.344
       },
       {
         "threshold": 0.82,
@@ -734,76 +750,76 @@
         "tpr": 1.0
       },
       {
-        "fpr": 0.5157,
-        "tpr": 0.9957
+        "fpr": 0.5112,
+        "tpr": 0.9949
       },
       {
-        "fpr": 0.066,
-        "tpr": 0.9859
+        "fpr": 0.0574,
+        "tpr": 0.9834
       },
       {
-        "fpr": 0.0497,
-        "tpr": 0.9425
+        "fpr": 0.041,
+        "tpr": 0.9321
       },
       {
-        "fpr": 0.0495,
-        "tpr": 0.9328
+        "fpr": 0.0408,
+        "tpr": 0.9206
       },
       {
-        "fpr": 0.0481,
-        "tpr": 0.9219
-      },
-      {
-        "fpr": 0.044,
+        "fpr": 0.0393,
         "tpr": 0.9078
       },
       {
-        "fpr": 0.0418,
-        "tpr": 0.8948
+        "fpr": 0.0376,
+        "tpr": 0.8912
       },
       {
-        "fpr": 0.0225,
-        "tpr": 0.8774
+        "fpr": 0.0354,
+        "tpr": 0.8758
       },
       {
-        "fpr": 0.0162,
-        "tpr": 0.8514
+        "fpr": 0.016,
+        "tpr": 0.8553
       },
       {
-        "fpr": 0.0114,
-        "tpr": 0.821
+        "fpr": 0.0128,
+        "tpr": 0.8246
       },
       {
-        "fpr": 0.0081,
-        "tpr": 0.6844
-      },
-      {
-        "fpr": 0.0081,
-        "tpr": 0.6161
+        "fpr": 0.0079,
+        "tpr": 0.7887
       },
       {
         "fpr": 0.0047,
-        "tpr": 0.5315
+        "tpr": 0.6761
+      },
+      {
+        "fpr": 0.0047,
+        "tpr": 0.5954
       },
       {
         "fpr": 0.0046,
-        "tpr": 0.4197
+        "tpr": 0.4968
+      },
+      {
+        "fpr": 0.0046,
+        "tpr": 0.4161
       },
       {
         "fpr": 0.0,
-        "tpr": 0.1909
+        "tpr": 0.146
       },
       {
         "fpr": 0.0,
-        "tpr": 0.1421
+        "tpr": 0.0883
       },
       {
         "fpr": 0.0,
-        "tpr": 0.0184
+        "tpr": 0.0218
       },
       {
         "fpr": 0.0,
-        "tpr": 0.0022
+        "tpr": 0.0026
       },
       {
         "fpr": 0.0,
