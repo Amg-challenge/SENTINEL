@@ -251,14 +251,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setRevocation(null);
   }, []);
 
+  // Back to the opening state of the pitch: no consent, default contact, default scenario.
   const resetDemo = useCallback(() => {
+    setConsent(false);
+    contactTouched.current = false;
+    if (config) setContact({ ...config.default_contact });
+    setScenarioId(DEFAULT_SCENARIO);
     setDecisions({});
     setBankDecisions({});
     setMinutes(0);
     setRevocationHours(0);
     setRevocation(null);
     setRevocationApplied(null);
-  }, []);
+  }, [config]);
 
   const scenario = scenarios.find((s) => s.id === scenarioId);
 
