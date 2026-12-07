@@ -92,6 +92,16 @@ def test_no_answer_goes_to_bank_and_bank_alert_pauses():
     assert decidi(op, 0.05, 0.5, Contatto("Anna"), alert_esterno=True).in_pausa
 
 
+def test_safe_deposit_box_is_a_signal_never_held():
+    from api import service  # the demo baseline: the person of the five scenarios
+    base = service._baseline()
+    visita = {"canale": "cassetta", "importo": 0.0}
+    assert model.punteggio(visita, base) == 0.0          # the visit itself is never held
+    solo = model.punteggio({"canale": "sportello", "importo": 4000.0}, base)
+    dopo = model.punteggio({"canale": "sportello", "importo": 4000.0, "cassetta_oggi": True}, base)
+    assert solo < model.SOGLIA <= dopo                   # ...but it tips a withdrawal on the same day
+
+
 def test_contact_stop_is_not_a_veto():
     assert esito_contatto(True)[0] == "esegui"
     dest, motivo = esito_contatto(False)

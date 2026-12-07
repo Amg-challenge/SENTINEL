@@ -122,7 +122,7 @@ function Person() {
 
           <ul className="mt-6 space-y-3 text-base leading-snug text-ink-2">
             {[
-              "Notified only for cash at the counter, safe deposit box visits and transfers to new or foreign accounts outside the normal pattern.",
+              "Notified only for cash withdrawals and transfers to new or foreign accounts outside the normal pattern. Opening the safe deposit box is never held: on the same day it only makes a cash withdrawal more likely to be checked.",
               "Cannot see your balance or history, and cannot move money.",
               "Can only confirm, or stop it and ask the bank for a review: the bank decides with you, and you can always speak to the bank directly.",
               "If they have an interest in the transaction, the case goes to the bank.",

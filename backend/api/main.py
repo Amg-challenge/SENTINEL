@@ -35,12 +35,14 @@ app.add_middleware(
 # ---------------------------------------------------------------- models
 class Operation(BaseModel):
     channel: Literal["counter", "atm", "safe_deposit_box", "transfer", "card"]
-    amount: float = Field(0.0, ge=0, description="CHF; 0 for a safe deposit box visit")
+    amount: float = Field(0.0, ge=0, description="CHF; 0 for a safe deposit box visit (never held)")
     payee: str = Field("", description="empty for cash")
     new_payee: bool = False
     foreign: bool = False
     initiated_by: str = Field("holder", description="'holder', 'poa_holder', 'contact' or a person's name")
     bank_alert: bool = Field(False, description="flagged by the bank's own antifraud system")
+    safe_deposit_visit_today: bool = Field(False, description="the person opened their safe deposit box "
+                                           "today: a warning sign for a cash withdrawal")
 
 
 class Contact(BaseModel):

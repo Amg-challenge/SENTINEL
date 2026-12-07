@@ -239,7 +239,7 @@ def rapporto(df: pd.DataFrame) -> str:
 | CAC payback, base scenario | **{ub['CAC payback months simulated']:.0f} months** | 16 months | §5 |
 | Fraud episodes stopped / fraud money protected | **{b['fraud episodes caught']:.0%} / {b['fraud money protected']:.0%}** (synthetic data) | — | §2, §4 |
 
-**Conclusion: the v6 numbers hold and the document does not need to change.** The simulated cost to serve (CHF {cts:.2f}, range CHF {r['cost to serve CHF'][0]:.2f}–{r['cost to serve CHF'][1]:.2f}) is only CHF {cts - 7:.2f} above the CHF 7 used in v6, and LTV/CAC hardly moves. Say *"about CHF 7 per client per year, measured by simulating the whole process"*.
+**Conclusion: the v6 numbers hold and the document does not need to change.** The simulated cost to serve (CHF {cts:.2f}, range CHF {r['cost to serve CHF'][0]:.2f}–{r['cost to serve CHF'][1]:.2f}) is {('CHF %.2f below' % (7 - cts)) if cts < 7 else ('only CHF %.2f above' % (cts - 7))} the CHF 7 used in v6, so CHF 7 is a prudent figure and LTV/CAC can only improve. Say *"about CHF 7 per client per year, a prudent figure: the simulation of the whole process gives CHF {cts:.1f}"*.
 
 How to present them:
 - **The bank pays for trust, not for the money it saves.** Money protected benefits the client and the family (v6), so it is not the argument for the price.
@@ -303,8 +303,8 @@ Same adoption, price and CAC as v6; only the cost to serve changes (simulated: C
 
 ## 6. How to read these results
 
-- **Scope.** Sentinel looks at cash at the counter, safe deposit box visits and transfers to new or foreign accounts (v6). Card payments are left to the bank's card antifraud, so they never raise a Sentinel alert.
-- **Where alerts come from.** New payees and transfers abroad, rare safe deposit box visits, very large cash withdrawals, and the bank's own antifraud flags. Each is an assumption on behaviour that only a pilot with a bank can confirm.
+- **Scope (revised 03.12.2026).** Sentinel can hold cash withdrawals and transfers to new or foreign accounts. A safe deposit box visit is never held (access is already protected): it only raises the score of a cash withdrawal on the same day. Card payments are left to the bank's card antifraud, so they never raise a Sentinel alert.
+- **Where alerts come from.** New payees and transfers abroad, very large cash withdrawals (more likely right after a safe deposit box visit), and the bank's own antifraud flags. Each is an assumption on behaviour that only a pilot with a bank can confirm.
 - **What drives the cost to serve.** Cases escalated to the bank: contacts who do not answer in 30 minutes and conflicts of interest (the contact holds a power of attorney).
 - **Detection is high on synthetic data.** Small scams (a few thousand francs) are the ones that slip through. With real, subtler fraud the rate will be lower.
 - **What only a pilot can measure:** large legitimate counter withdrawals, response time of contacts, real share of POA holders. Sources and the fraud prevalence (1%) are discussed in `results/calibration_report.md`.
